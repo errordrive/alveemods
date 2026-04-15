@@ -1,0 +1,33 @@
+User-agent: *
+Allow: /
+
+# Allow all pages except admin and backend
+Disallow: /admin/
+Disallow: /api/
+Disallow: /cache/
+Disallow: /database/
+Disallow: /includes/
+Disallow: /scripts/
+Disallow: /*test*.php
+Disallow: /*debug*.php
+Disallow: /create-admin.php
+
+# Allow search engines to crawl images
+Allow: /uploads/*.jpg
+Allow: /uploads/*.png
+Allow: /uploads/*.webp
+Allow: /site_logo.jpg
+
+# Sitemap
+Sitemap: https://alveemods.net/sitemap.xml
+
+# Crawl optimization
+Crawl-delay: 5
+Request-rate: 1/5
+
+# Specific bot instructions
+User-agent: Googlebot
+Crawl-delay: 2
+
+User-agent: Bingbot
+Crawl-delay: 3

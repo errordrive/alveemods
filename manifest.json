@@ -1,0 +1,26 @@
+{
+  "name": "AlveeMods - Premium APK Downloads",
+  "short_name": "AlveeMods",
+  "description": "Download CapCut Pro Mod APK, WhatsApp Plus, Instagram Mod and premium modded apps",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#16a34a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "site_logo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "site_logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["utilities", "productivity"],
+  "keywords": ["alveemods", "capcut", "modded apps", "apk download", "premium apps"]
+}

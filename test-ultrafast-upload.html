@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Ultra-Fast Upload</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .upload-area {
+            border: 3px dashed #ccc;
+            padding: 40px;
+            text-align: center;
+            border-radius: 10px;
+            margin: 20px 0;
+            transition: all 0.3s;
+        }
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: #e8ecff;
+        }
+        input[type="file"] {
+            display: none;
+        }
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .btn:hover {
+            transform: scale(1.05);
+        }
+        .btn:active {
+            transform: scale(0.95);
+        }
+        .progress-container {
+            margin: 20px 0;
+            display: none;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #f0f0f0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        .stats {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: monospace;
+        }
+        .stats div {
+            margin: 5px 0;
+        }
+        .result {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: none;
+        }
+        .error {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: none;
+        }
+        .console-log {
+            background: #282c34;
+            color: #abb2bf;
+            padding: 20px;
+            border-radius: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+            margin: 20px 0;
+        }
+        .console-log div {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Ultra-Fast Upload Test</h1>
+        <p class="subtitle">Test the parallel upload system with a sample file</p>
+
+        <div class="upload-area" id="uploadArea">
+            <p style="font-size: 48px; margin: 0;">📁</p>
+            <p style="margin: 10px 0;">Drag & Drop APK here or</p>
+            <button class="btn" onclick="document.getElementById('fileInput').click()">Choose File</button>
+            <input type="file" id="fileInput" accept=".apk">
+            <p style="margin-top: 10px; color: #999; font-size: 14px;">Max 500MB</p>
+        </div>
+
+        <div class="progress-container" id="progressContainer">
+            <div class="stats" id="stats">
+                <div><strong>File:</strong> <span id="fileName">-</span></div>
+                <div><strong>Size:</strong> <span id="fileSize">-</span></div>
+                <div><strong>Speed:</strong> <span id="speed">-</span></div>
+                <div><strong>ETA:</strong> <span id="eta">-</span></div>
+                <div><strong>Chunks:</strong> <span id="chunks">-</span></div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill">0%</div>
+            </div>
+        </div>
+
+        <div class="result" id="result">
+            <h3>✅ Upload Complete!</h3>
+            <div id="resultDetails"></div>
+        </div>
+
+        <div class="error" id="error">
+            <h3>❌ Upload Failed</h3>
+            <div id="errorDetails"></div>
+        </div>
+
+        <div class="console-log" id="consoleLog"></div>
+    </div>
+
+    <script src="../includes/ultrafast-uploader.js"></script>
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressFill = document.getElementById('progressFill');
+        const stats = document.getElementById('stats');
+        const result = document.getElementById('result');
+        const error = document.getElementById('error');
+        const consoleLog = document.getElementById('consoleLog');
+
+        // Log function
+        function log(message, type = 'info') {
+            const div = document.createElement('div');
+            const timestamp = new Date().toLocaleTimeString();
+            const colors = {
+                info: '#61afef',
+                success: '#98c379',
+                error: '#e06c75',
+                warning: '#e5c07b'
+            };
+            div.style.color = colors[type] || colors.info;
+            div.textContent = `[${timestamp}] ${message}`;
+            consoleLog.appendChild(div);
+            consoleLog.scrollTop = consoleLog.scrollHeight;
+        }
+
+        // Drag & Drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        async function handleFile(file) {
+            log(`Selected file: ${file.name} (${formatBytes(file.size)})`, 'info');
+
+            // Validate
+            if (!file.name.toLowerCase().endsWith('.apk')) {
+                showError('Please select a valid APK file');
+                return;
+            }
+
+            if (file.size > 500 * 1024 * 1024) {
+                showError('File is too large. Maximum size is 500MB');
+                return;
+            }
+
+            // Reset UI
+            result.style.display = 'none';
+            error.style.display = 'none';
+            progressContainer.style.display = 'block';
+            
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileSize').textContent = formatBytes(file.size);
+
+            // Create uploader
+            log('Initializing Ultra-Fast Uploader...', 'info');
+            
+            const uploader = new UltraFastUploader(file, {
+                chunkSize: 10 * 1024 * 1024,
+                parallelUploads: 3,
+                
+                onProgress: (progress) => {
+                    progressFill.style.width = progress.percentage + '%';
+                    progressFill.textContent = progress.percentage + '%';
+                    document.getElementById('chunks').textContent = 
+                        `${progress.uploadedChunks} / ${progress.totalChunks}`;
+                    
+                    log(`Progress: ${progress.percentage}% (Chunk ${progress.uploadedChunks}/${progress.totalChunks})`, 'info');
+                },
+                
+                onSpeedUpdate: (speed) => {
+                    document.getElementById('speed').textContent = speed.avgSpeed + ' MB/s';
+                    document.getElementById('eta').textContent = speed.eta;
+                },
+                
+                onComplete: (result) => {
+                    log('Upload complete!', 'success');
+                    log(`File URL: ${result.url}`, 'success');
+                    log(`Total time: ${result.stats.totalTime}`, 'success');
+                    log(`Average speed: ${result.stats.avgSpeed}`, 'success');
+                    
+                    showResult(result);
+                },
+                
+                onError: (err) => {
+                    log(`Error: ${err.message}`, 'error');
+                    showError(err.message);
+                }
+            });
+
+            try {
+                await uploader.start();
+            } catch (err) {
+                log(`Fatal error: ${err.message}`, 'error');
+            }
+        }
+
+        function showResult(data) {
+            result.style.display = 'block';
+            progressContainer.style.display = 'none';
+            
+            let html = `
+                <p><strong>Filename:</strong> ${data.filename}</p>
+                <p><strong>Size:</strong> ${data.readable_size}</p>
+                <p><strong>URL:</strong> <a href="../${data.url}" target="_blank">${data.url}</a></p>
+                <p><strong>Total Time:</strong> ${data.stats.totalTime}</p>
+                <p><strong>Average Speed:</strong> ${data.stats.avgSpeed}</p>
+                <p><strong>Chunks:</strong> ${data.stats.chunks}</p>
+            `;
+            
+            if (data.signatures) {
+                html += `
+                    <hr style="margin: 15px 0;">
+                    <p><strong>SHA-256:</strong> <code>${data.signatures.sha256}</code></p>
+                    <p><strong>SHA-1:</strong> <code>${data.signatures.sha1}</code></p>
+                    <p><strong>MD5:</strong> <code>${data.signatures.md5}</code></p>
+                `;
+            }
+            
+            document.getElementById('resultDetails').innerHTML = html;
+        }
+
+        function showError(message) {
+            error.style.display = 'block';
+            progressContainer.style.display = 'none';
+            document.getElementById('errorDetails').textContent = message;
+        }
+
+        function formatBytes(bytes) {
+            if (bytes >= 1073741824) return (bytes / 1073741824).toFixed(2) + ' GB';
+            if (bytes >= 1048576) return (bytes / 1048576).toFixed(2) + ' MB';
+            if (bytes >= 1024) return (bytes / 1024).toFixed(2) + ' KB';
+            return bytes + ' bytes';
+        }
+
+        log('Ultra-Fast Upload Test Page Ready', 'success');
+        log('Select an APK file to test the upload system', 'info');
+    </script>
+</body>
+</html>

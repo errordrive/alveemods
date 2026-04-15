@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quick Test - AlveeMods</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .success { border-left: 5px solid #10b981; background: #d1fae5; }
+        .testing { border-left: 5px solid #3b82f6; background: #dbeafe; }
+        h2 { margin-top: 0; color: #333; }
+        .btn {
+            display: inline-block;
+            background: #10b981;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 8px;
+            margin: 10px 10px 10px 0;
+            font-weight: bold;
+        }
+        img {
+            max-width: 100px;
+            height: 100px;
+            border-radius: 10px;
+            margin: 10px;
+            border: 2px solid #ddd;
+        }
+        #testResults {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .pass { color: #10b981; font-weight: bold; }
+        .fail { color: #ef4444; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="test-box success">
+        <h2>✅ Mobile Image Test</h2>
+        <p>Testing if external images load through proxy...</p>
+    </div>
+
+    <div class="test-box testing">
+        <h3>Test Images:</h3>
+        <div id="imageContainer">
+            <p>Loading test images...</p>
+        </div>
+        <div id="testResults"></div>
+    </div>
+
+    <div class="test-box">
+        <h3>🔗 Quick Links:</h3>
+        <a href="/" class="btn">Homepage</a>
+        <a href="/all-apps.php" class="btn">All Apps</a>
+        <a href="/mobile-fixes-complete.html" class="btn">See All Fixes</a>
+    </div>
+
+    <script>
+        // Test external images through proxy
+        const testImages = [
+            'https://ui-avatars.com/api/?name=Test&background=10b981&color=fff&size=256',
+            'https://ui-avatars.com/api/?name=AlveeMods&background=3b82f6&color=fff&size=256',
+            'https://ui-avatars.com/api/?name=Working&background=f59e0b&color=fff&size=256'
+        ];
+
+        function getProxiedImageUrl(imageUrl) {
+            if (!imageUrl) return 'site_logo.jpg';
+            const isExternal = imageUrl.startsWith('http://') || imageUrl.startsWith('https://');
+            const currentDomain = window.location.hostname;
+            if (isExternal && !imageUrl.includes(currentDomain)) {
+                return 'api/image-proxy.php?url=' + encodeURIComponent(imageUrl);
+            }
+            return imageUrl;
+        }
+
+        const container = document.getElementById('imageContainer');
+        const results = document.getElementById('testResults');
+        
+        container.innerHTML = '';
+        let loadedCount = 0;
+        let failedCount = 0;
+
+        testImages.forEach((url, index) => {
+            const img = document.createElement('img');
+            const proxiedUrl = getProxiedImageUrl(url);
+            
+            img.onload = () => {
+                loadedCount++;
+                updateResults();
+            };
+            
+            img.onerror = () => {
+                failedCount++;
+                updateResults();
+            };
+            
+            img.src = proxiedUrl;
+            img.alt = `Test ${index + 1}`;
+            container.appendChild(img);
+        });
+
+        function updateResults() {
+            const total = testImages.length;
+            const tested = loadedCount + failedCount;
+            
+            if (tested === total) {
+                if (failedCount === 0) {
+                    results.innerHTML = `<p class="pass">✅✅✅ ALL TESTS PASSED! (${loadedCount}/${total})</p><p>Mobile images are working perfectly! 🎉</p>`;
+                } else {
+                    results.innerHTML = `<p class="fail">⚠️ Some images failed (${failedCount}/${total})</p><p class="pass">But ${loadedCount} loaded successfully!</p>`;
+                }
+            } else {
+                results.innerHTML = `<p>Testing... (${tested}/${total})</p>`;
+            }
+        }
+
+        // Also test if console shows CORS errors
+        console.log('🧪 Image proxy test started...');
+        console.log('If you see NO CORS errors below, everything is working!');
+    </script>
+</body>
+</html>
